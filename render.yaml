@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: warungin-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "None"
+      - key: DATABASE_PATH
+        value: /data/warungin.sqlite
+      - key: BACKUP_DIR
+        value: /data/backups
+      - key: ALLOWED_ORIGINS
+        value: https://galkonz.github.io
+      - key: VAPID_PUBLIC_KEY
+        value: ""
+      - key: VAPID_PRIVATE_KEY
+        value: ""
+      - key: VAPID_SUBJECT
+        value: mailto:admin@warungin.local
+    disk:
+      name: warungin-sqlite-disk
+      mountPath: /data
+      sizeGB: 1

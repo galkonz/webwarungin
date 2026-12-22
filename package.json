@@ -1,0 +1,26 @@
+{
+  "name": "warungin",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Akuntansi Sederhana untuk Modernisasi Warung Kelontong Berbasis Web",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "migrate": "node scripts/migrate.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
+    "generate:vapid": "node scripts/generate-vapid.js",
+    "generate:icons": "node scripts/generate-icons.js",
+    "verify:pages": "node scripts/verify-pages.js",
+    "test": "node --test tests/*.test.js",
+    "test:accounting": "node --test tests/accounting.test.js",
+    "test:api": "node --test tests/api.test.js",
+    "test:webpush": "node --test tests/webpush.test.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

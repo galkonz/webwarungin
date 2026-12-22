@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064E3B">
+  <title>Warungin v1.0 — Mengalihkan…</title>
+  <script>
+    (function () {
+      var KNOWN = [
+        'dashboard', 'data-barang', 'barang-masuk', 'barang-keluar',
+        'pantau-stok', 'keuangan', 'riwayat', 'laporan', 'pengaturan'
+      ];
+      var pathname = window.location.pathname || '/';
+      // Deteksi base path GitHub Pages (mis. '/-webwarungin/' atau '/-webwarungin/public/')
+      var match = pathname.match(/^(\/-webwarungin\/(?:public\/)?)/);
+      var base = match ? match[1] : '/';
+      var tail = pathname.slice(base.length).replace(/^\/+|\/+$/g, '');
+      var targetHash = window.location.hash || (KNOWN.indexOf(tail) !== -1 ? '#' + tail : '');
+      window.location.replace(base + (window.location.search || '') + targetHash);
+    })();
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F4F7F6;
+      color: #0F172A;
+      text-align: center;
+      padding: 20px;
+    }
+    a { color: #059669; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Halaman dialihkan ke <strong>Warungin v1.0</strong>…</p>
+    <p><a href="./">Kembali ke Beranda</a></p>
+  </main>
+</body>
+</html>

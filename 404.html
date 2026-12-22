@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064E3B">
+  <title>Warungin v1.0 — Mengalihkan Halaman…</title>
+  <script>
+    (function () {
+      var KNOWN = [
+        'dashboard', 'data-barang', 'barang-masuk', 'barang-keluar',
+        'pantau-stok', 'keuangan', 'riwayat', 'laporan', 'pengaturan'
+      ];
+      var pathname = window.location.pathname || '/';
+      var repoBase = '/-webwarungin/';
+      var base = pathname.indexOf('/-webwarungin') === 0 ? repoBase : '/';
+      var tail = pathname.slice(base.length).replace(/^public\/?/, '').replace(/^\/+|\/+$/g, '');
+      var targetHash = window.location.hash || (KNOWN.indexOf(tail) !== -1 ? '#' + tail : '');
+      var targetPath = pathname.indexOf('/-webwarungin') === 0 ? repoBase + 'public/' : base;
+      // Jika workflow Actions memublikasikan folder public/ langsung sebagai root Pages,
+      // gunakan public/404.html; root 404.html hanya dipakai bila branch-root Pages aktif.
+      window.location.replace(targetPath + (window.location.search || '') + targetHash);
+    })();
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F4F7F6;
+      color: #0F172A;
+      text-align: center;
+      padding: 20px;
+    }
+    a { color: #059669; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Mengalihkan ke halaman utama <strong>Warungin v1.0</strong>…</p>
+    <p><a href="./public/">Buka Warungin</a></p>
+  </main>
+</body>
+</html>

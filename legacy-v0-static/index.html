@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Akuntansi - Warung Kelontong</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== HALAMAN LOGIN ===== -->
+  <div id="loginPage" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-logo">🏪</div>
+      <h1 class="login-title">Warung Kelontong</h1>
+      <p class="login-subtitle">Sistem Informasi Akuntansi Sederhana</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Masukkan username" autocomplete="username" />
+          <span class="field-error" id="errUsername"></span>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" />
+          <span class="field-error" id="errPassword"></span>
+        </div>
+        <div class="form-group">
+          <span class="field-error" id="errLogin"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">🔐 Masuk</button>
+      </form>
+      <p class="login-hint">Default: admin / admin123</p>
+    </div>
+  </div>
+
+  <!-- ===== HALAMAN UTAMA ===== -->
+  <div id="mainPage" class="main-wrapper" style="display:none;">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🏪</span>
+        <div class="brand-text">
+          <span class="brand-name">Warung</span>
+          <span class="brand-sub">Kelontong</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" onclick="showSection('dashboard')" data-section="dashboard">
+          <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showSection('dataBarang')" data-section="dataBarang">
+          <span class="nav-icon">📦</span> Data Barang
+        </a>
+        <a class="nav-item" onclick="showSection('penjualan')" data-section="penjualan">
+          <span class="nav-icon">🛒</span> Penjualan
+        </a>
+        <a class="nav-item" onclick="showSection('riwayat')" data-section="riwayat">
+          <span class="nav-icon">📋</span> Riwayat Penjualan
+        </a>
+        <a class="nav-item" onclick="showSection('stok')" data-section="stok">
+          <span class="nav-icon">📊</span> Stok Barang
+        </a>
+        <a class="nav-item" onclick="showSection('keuangan')" data-section="keuangan">
+          <span class="nav-icon">💰</span> Pemasukan &amp; Pengeluaran
+        </a>
+        <a class="nav-item" onclick="showSection('ringkasan')" data-section="ringkasan">
+          <span class="nav-icon">📈</span> Ringkasan Keuangan
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="nav-item nav-logout" onclick="handleLogout()">
+          <span class="nav-icon">🚪</span> Keluar
+        </a>
+      </div>
+    </aside>
+
+    <!-- HAMBURGER (mobile) -->
+    <button class="hamburger" id="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- KONTEN UTAMA -->
+    <main class="content-area">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-user">
+          <span class="user-avatar">👤</span>
+          <span id="topbarUsername">Admin</span>
+        </div>
+      </header>
+
+      <!-- ========== SECTION: DASHBOARD ========== -->
+      <section id="sec-dashboard" class="section active">
+        <h2 class="section-title">Dashboard</h2>
+
+        <!-- Kartu Ringkasan -->
+        <div class="cards-grid">
+          <div class="card card-green">
+            <div class="card-icon">📦</div>
+            <div class="card-info">
+              <div class="card-label">Total Jenis Barang</div>
+              <div class="card-value" id="dash-totalBarang">0</div>
+            </div>
+          </div>
+          <div class="card card-blue">
+            <div class="card-icon">🛒</div>
+            <div class="card-info">
+              <div class="card-label">Penjualan Hari Ini</div>
+              <div class="card-value" id="dash-penjualanHariIni">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-teal">
+            <div class="card-icon">💵</div>
+            <div class="card-info">
+              <div class="card-label">Total Pemasukan</div>
+              <div class="card-value" id="dash-totalPemasukan">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-orange">
+            <div class="card-icon">💸</div>
+            <div class="card-info">
+              <div class="card-label">Total Pengeluaran</div>
+              <div class="card-value" id="dash-totalPengeluaran">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Stok 5 Teratas -->
+          <div class="panel">
+            <div class="panel-header">📊 Stok Barang (5 Teratas)</div>
+            <div class="panel-body">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nama Barang</th>
+                    <th>Stok</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-tabelStok"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Transaksi Terbaru -->
+          <div class="panel">
+            <div class="panel-header">🕒 Transaksi Terbaru</div>
+            <div class="panel-body">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No. Transaksi</th>
+                    <th>Waktu</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-tabelTransaksi"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: DATA BARANG ========== -->
+      <section id="sec-dataBarang" class="section">
+        <h2 class="section-title">Data Barang</h2>
+
+        <div class="panel">
+          <div class="panel-header">📝 Form Tambah / Edit Barang</div>
+          <div class="panel-body">
+            <form id="formBarang" onsubmit="simpanBarang(event)">
+              <input type="hidden" id="editBarangIndex" value="-1" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Kode Barang</label>
+                  <input type="text" id="kodeBarang" placeholder="Auto-generate jika kosong" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Barang <span class="required">*</span></label>
+                  <input type="text" id="namaBarang" placeholder="Nama barang" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Harga Beli (Rp) <span class="required">*</span></label>
+                  <input type="number" id="hargaBeli" placeholder="0" min="0" />
+                </div>
+                <div class="form-group">
+                  <label>Harga Jual (Rp) <span class="required">*</span></label>
+                  <input type="number" id="hargaJual" placeholder="0" min="0" />
+                </div>
+                <div class="form-group">
+                  <label>Jumlah Stok <span class="required">*</span></label>
+                  <input type="number" id="jumlahStok" placeholder="0" min="0" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnSimpanBarang">➕ Tambah Barang</button>
+                <button type="button" class="btn btn-secondary" onclick="resetFormBarang()">🔄 Reset</button>
+              </div>
+              <span class="field-error" id="errBarang"></span>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">📦 Daftar Barang</div>
+          <div class="panel-body table-responsive">
+            <table class="data-table" id="tabelBarang">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Harga Beli</th>
+                  <th>Harga Jual</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyTabelBarang"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: PENJUALAN ========== -->
+      <section id="sec-penjualan" class="section">
+        <h2 class="section-title">Penjualan</h2>
+
+        <div class="panel">
+          <div class="panel-header">🛒 Input Penjualan</div>
+          <div class="panel-body">
+            <div class="form-row">
+              <div class="form-group" style="flex:2;">
+                <label>Pilih Barang</label>
+                <select id="pilihBarang">
+                  <option value="">-- Pilih Barang --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Jumlah</label>
+                <input type="number" id="jumlahBeli" placeholder="0" min="1" value="1" />
+              </div>
+              <div class="form-group" style="justify-content:flex-end; align-self:flex-end;">
+                <button class="btn btn-primary" onclick="tambahKeKeranjang()">➕ Tambah ke Keranjang</button>
+              </div>
+            </div>
+            <span class="field-error" id="errPenjualan"></span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">🧺 Keranjang Belanja</div>
+          <div class="panel-body table-responsive">
+            <table class="data-table" id="tabelKeranjang">
+              <thead>
+                <tr>
+                  <th>Nama Barang</th>
+                  <th>Jumlah</th>
+                  <th>Harga Satuan</th>
+                  <th>Subtotal</th>
+                  <th>Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="bodyKeranjang"></tbody>
+            </table>
+            <div class="total-bar">
+              <span>Total Transaksi:</span>
+              <span class="total-value" id="totalKeranjang">Rp 0</span>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button class="btn btn-success btn-lg" onclick="simpanTransaksi()">💾 Simpan Transaksi</button>
+            <button class="btn btn-secondary" onclick="kosongkanKeranjang()">🗑️ Kosongkan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: RIWAYAT PENJUALAN ========== -->
+      <section id="sec-riwayat" class="section">
+        <h2 class="section-title">Riwayat Penjualan</h2>
+        <div class="panel">
+          <div class="panel-header">📋 Daftar Transaksi</div>
+          <div class="panel-body table-responsive">
+            <table class="data-table" id="tabelRiwayat">
+              <thead>
+                <tr>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal &amp; Jam</th>
+                  <th>Detail Barang</th>
+                  <th>Total Pembayaran</th>
+                </tr>
+              </thead>
+              <tbody id="bodyRiwayat"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: STOK BARANG ========== -->
+      <section id="sec-stok" class="section">
+        <h2 class="section-title">Stok Barang</h2>
+        <div class="panel">
+          <div class="panel-header">📊 Status Stok Semua Barang</div>
+          <div class="panel-body table-responsive">
+            <table class="data-table" id="tabelStok">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode Barang</th>
+                  <th>Nama Barang</th>
+                  <th>Stok Tersedia</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bodyStok"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: PEMASUKAN & PENGELUARAN ========== -->
+      <section id="sec-keuangan" class="section">
+        <h2 class="section-title">Pemasukan &amp; Pengeluaran</h2>
+
+        <!-- Kartu Total -->
+        <div class="cards-grid cards-2">
+          <div class="card card-teal">
+            <div class="card-icon">💵</div>
+            <div class="card-info">
+              <div class="card-label">Total Pemasukan</div>
+              <div class="card-value" id="keu-totalPemasukan">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-orange">
+            <div class="card-icon">💸</div>
+            <div class="card-info">
+              <div class="card-label">Total Pengeluaran</div>
+              <div class="card-value" id="keu-totalPengeluaran">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">📝 Form Tambah Catatan Keuangan</div>
+          <div class="panel-body">
+            <form id="formKeuangan" onsubmit="simpanKeuangan(event)">
+              <input type="hidden" id="editKeuanganIndex" value="-1" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Jenis <span class="required">*</span></label>
+                  <select id="jenisKeuangan">
+                    <option value="Pemasukan">Pemasukan</option>
+                    <option value="Pengeluaran">Pengeluaran</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tanggal <span class="required">*</span></label>
+                  <input type="date" id="tanggalKeuangan" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="flex:2;">
+                  <label>Keterangan <span class="required">*</span></label>
+                  <input type="text" id="keteranganKeuangan" placeholder="Keterangan transaksi" />
+                </div>
+                <div class="form-group">
+                  <label>Nominal (Rp) <span class="required">*</span></label>
+                  <input type="number" id="nominalKeuangan" placeholder="0" min="0" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnSimpanKeuangan">➕ Simpan</button>
+                <button type="button" class="btn btn-secondary" onclick="resetFormKeuangan()">🔄 Reset</button>
+              </div>
+              <span class="field-error" id="errKeuangan"></span>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">📒 Daftar Catatan Keuangan</div>
+          <div class="panel-body table-responsive">
+            <table class="data-table" id="tabelKeuangan">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Jenis</th>
+                  <th>Tanggal</th>
+                  <th>Keterangan</th>
+                  <th>Nominal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyKeuangan"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SECTION: RINGKASAN KEUANGAN ========== -->
+      <section id="sec-ringkasan" class="section">
+        <h2 class="section-title">Ringkasan Keuangan</h2>
+
+        <div class="cards-grid cards-2">
+          <div class="card card-blue">
+            <div class="card-icon">🛒</div>
+            <div class="card-info">
+              <div class="card-label">Total Penjualan</div>
+              <div class="card-value" id="ring-totalPenjualan">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-teal">
+            <div class="card-icon">💵</div>
+            <div class="card-info">
+              <div class="card-label">Total Pemasukan</div>
+              <div class="card-value" id="ring-totalPemasukan">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-orange">
+            <div class="card-icon">💸</div>
+            <div class="card-info">
+              <div class="card-label">Total Pengeluaran</div>
+              <div class="card-value" id="ring-totalPengeluaran">Rp 0</div>
+            </div>
+          </div>
+          <div class="card card-green">
+            <div class="card-icon">📊</div>
+            <div class="card-info">
+              <div class="card-label">Selisih (Pemasukan - Pengeluaran)</div>
+              <div class="card-value" id="ring-selisih">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <div class="note-box">
+              ⚠️ <strong>Catatan:</strong> Selisih ini bukan laba bersih karena belum memperhitungkan harga pokok barang yang terjual.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="modalOverlay" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-icon">⚠️</div>
+      <div class="modal-msg" id="modalMsg">Yakin ingin menghapus data ini?</div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="modalConfirmBtn">Ya, Hapus</button>
+        <button class="btn btn-secondary" onclick="tutupModal()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

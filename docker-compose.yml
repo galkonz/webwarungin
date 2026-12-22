@@ -1,0 +1,24 @@
+services:
+  warungin:
+    build: .
+    container_name: warungin-v1
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_PATH: /data/warungin.sqlite
+      BACKUP_DIR: /data/backups
+      TRUST_PROXY: "true"
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-Lax}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://warungin.example.com}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@warungin.example.com}
+    volumes:
+      - warungin_data:/data
+
+volumes:
+  warungin_data:
